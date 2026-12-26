@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家計メモ・記録</title>
+<meta name="description" content="電波がなくても使える、支出を一行ずつ記録するためのメモ。">
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家計記録">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sub:light-dark(#4d5f75,#9fb2c6);
+--sky:light-dark(#4fb3e8,#173a5c);--skyink:light-dark(#0b2238,#eaf5ff);--acc:#ff7a1a;--accink:light-dark(#b34d00,#ffa463);
+--line:light-dark(#dde5ec,#22364d);--panel:light-dark(#f3f8fc,#112236);--field:light-dark(#ffffff,#0e1d2f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(10px,env(safe-area-inset-left)) 0 max(10px,env(safe-area-inset-right))}
+header{background:var(--sky);color:var(--skyink);padding:calc(env(safe-area-inset-top) + 8px) 0 10px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font-size:15px;margin:0;flex:1}
+.badge{font-size:12px;border-radius:10px;padding:2px 8px;background:color-mix(in srgb,var(--skyink) 12%,transparent)}
+.per{display:flex;align-items:center;gap:6px;margin-top:4px}
+.per .lbl{flex:1;text-align:center;font-size:15px;font-weight:600}
+.per button{width:38px;height:34px;border-radius:10px;border:0;background:color-mix(in srgb,var(--skyink) 12%,transparent);color:inherit;font-size:20px}
+.total{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}
+.total span{font-size:13px}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.figs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fig{background:color-mix(in srgb,var(--skyink) 10%,transparent);border-radius:9px;padding:3px 9px;font-size:13px}
+.fig b{font-size:15px;margin-left:4px;font-variant-numeric:tabular-nums}
+main{padding:10px 0 calc(40px + env(safe-area-inset-bottom))}
+section{margin-bottom:14px}
+h2{font-size:15px;margin:0 0 6px}
+.card{background:var(--panel);border-radius:12px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.full{grid-column:1/-1}
+.lab{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.amt{font-size:19px!important;font-weight:600;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--field);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prim{min-height:44px;width:100%;border:0;border-radius:10px;background:var(--acc);color:#1d0d00;font-size:16px;font-weight:700}
+.prim:disabled{opacity:.45}
+.sec{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--field);font-size:14px}
+.dang{color:light-dark(#b3261e,#ff8a80)}
+.msg{font-size:12px;color:var(--sub);margin:4px 0 0;line-height:1.45}
+.note{font-size:13px;color:var(--sub);line-height:1.5;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 140px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--sub);font-weight:500;text-align:start;padding:4px 5px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px;line-height:1.4}
+#rows tr{cursor:pointer}
+td.d{white-space:nowrap;color:var(--sub);font-size:13px;width:4.4em}
+td.a,th.a{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+td.c{white-space:nowrap}
+td.m{overflow-wrap:anywhere}
+td.k{overflow-wrap:anywhere;color:var(--accink);font-weight:700;max-width:5em}
+tr.ng td{border-top:1.5px solid var(--line)}
+tr.sent td{opacity:.55}
+.sentm{font-size:10px;border:1px solid var(--line);border-radius:5px;padding:0 3px;margin-left:3px;color:var(--sub);vertical-align:1px}
+.empty{padding:22px 8px;text-align:center;color:var(--sub)}
+details.card summary{cursor:pointer;font-weight:700;font-size:15px;line-height:26px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";float:right;color:var(--sub)}
+details[open].card summary::after{content:"－"}
+.step{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+dialog{border:0;border-radius:16px;padding:0;width:min(500px,calc(100vw - 20px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(5 15 30/.45)}
+dialog form{padding:14px}
+dialog h3{margin:0 0 8px;font-size:15px}
+.dlgbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dlgbtns .prim{flex:2 1 140px;width:auto}
+.dlgbtns .sec{flex:1 1 90px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 13px;border-radius:13px;display:none;gap:10px;align-items:center;font-size:14px;z-index:9;max-width:calc(100vw - 20px)}
+.toast.on{display:flex}
+.toast button{background:transparent;border:1.5px solid currentColor;color:inherit;border-radius:9px;min-height:34px;padding:0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>家計メモ・記録</h1><span class="badge" id="unsent">未送信 0件</span></div>
+  <div class="per"><button id="prev" aria-label="前の期間">‹</button><div class="lbl" id="perLbl">—</div><button id="next" aria-label="次の期間">›</button></div>
+  <div class="total"><span>この期間に記録した合計</span><span class="big" id="tot">¥0</span></div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+<main class="wrap">
+ <section>
+  <form class="card" id="inForm" autocomplete="off">
+   <div class="grid">
+    <div><label class="lab" for="date">日付</label><input type="date" id="date" required></div>
+    <div><label class="lab" for="amt">金額（円）</label><input type="text" id="amt" class="amt" inputmode="numeric" placeholder="0"></div>
+    <div class="full"><span class="lab" id="catLbl">区分</span><div class="seg" id="catSeg" role="group" aria-labelledby="catLbl"></div></div>
+    <div><label class="lab" for="memo" id="memoLbl">メモ</label><input type="text" id="memo"></div>
+    <div><label class="lab" for="mark" id="markLbl">印</label><input type="text" id="mark" list="markList"></div>
+   </div>
+   <datalist id="markList"></datalist>
+   <div style="margin-top:8px"><button class="prim" type="submit">記録する</button><p class="msg" id="inMsg">電波がなくても記録できます。記録はこのiPhoneの中に残ります。</p></div>
+  </form>
+ </section>
+
+ <section>
+  <h2>この期間の記録</h2>
+  <table><thead><tr><th>日付</th><th class="a">金額</th><th id="thC">区分</th><th id="thM">メモ</th><th id="thK">印</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="msg">行をタップすると直したり消したりできます。薄い行は家計メモへ送った行です。</p>
+ </section>
+
+ <section>
+  <details class="card" id="sendBox">
+   <summary>家計メモへ送る（ネットにつながっているとき）</summary>
+   <div class="step"><b>1.</b> 未送信の行をコピーします。
+    <div class="row" style="margin-top:6px"><div style="flex:0 1 auto"><button class="sec" id="copyUnsent" type="button">未送信の行をコピー</button></div></div></div>
+   <div class="step"><b>2.</b> 家計メモを開き、「メモの表をまとめて貼り付ける」に貼り付けて取り込みます。同じ行はそちらで自動で外れます。
+    <p class="msg">家計メモは、コピーした後にSafariやClaudeアプリで開いてください。</p></div>
+   <div class="step"><b>3.</b> 取り込めたら、ここで送り済みにします。
+    <div class="row" style="margin-top:6px"><div style="flex:0 1 auto"><button class="sec" id="markSent" type="button" disabled>コピーした行を送り済みにする</button></div></div>
+    <p class="msg" id="sendMsg"></p></div>
+  </details>
+ </section>
+
+ <section>
+  <details class="card" id="setBox">
+   <summary>設定と控え</summary>
+   <div class="grid" style="margin-top:6px">
+    <div class="full"><label class="lab" for="sCats">区分の候補（「、」で区切る）</label><input type="text" id="sCats"></div>
+    <div class="full"><p class="msg" style="margin:0">家計メモで項目の名前を変えたときは、下も同じ名前にしてください。送るときの見出しに使います。</p></div>
+    <div><label class="lab" for="sC">区分の名前</label><input type="text" id="sC"></div>
+    <div><label class="lab" for="sM">メモの名前</label><input type="text" id="sM"></div>
+    <div><label class="lab" for="sK">印の名前</label><input type="text" id="sK"></div>
+    <div style="align-self:end"><button class="sec" id="sSave" type="button" style="width:100%">保存する</button></div>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <div style="flex:0 1 auto"><button class="sec" id="copyAll" type="button">全部の記録をコピー（控え）</button></div>
+    <div style="flex:0 1 auto"><button class="sec dang" id="cleanSent" type="button">送り済みの行を片づける</button></div>
+   </div>
+   <p class="msg" id="setMsg">送り済みの行を片づけると、このiPhoneからは消えます（家計メモには残っています）。</p>
+  </details>
+ </section>
+</main>
+
+<dialog id="dlg">
+ <form method="dialog" id="edForm">
+  <h3>行を直す</h3>
+  <div class="grid">
+   <div><label class="lab" for="eDate">日付</label><input type="date" id="eDate" required></div>
+   <div><label class="lab" for="eAmt">金額（円）</label><input type="text" id="eAmt" class="amt" inputmode="numeric"></div>
+   <div class="full"><div class="seg" id="eCatSeg" role="group" aria-label="区分"></div></div>
+   <div><label class="lab" for="eMemo">メモ</label><input type="text" id="eMemo"></div>
+   <div><label class="lab" for="eMark">印</label><input type="text" id="eMark" list="markList"></div>
+  </div>
+  <p class="msg" id="eNote"></p>
+  <div class="dlgbtns">
+   <button class="prim" type="submit">保存する</button>
+   <button class="sec" id="eCancel" type="button">閉じる</button>
+   <button class="sec dang" id="eDel" type="button">この行を消す</button>
+  </div>
+ </form>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>元に戻す</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>(n<0?"−¥":"¥")+Math.abs(n).toLocaleString("ja-JP");
+const pad=n=>String(n).padStart(2,"0");
+const ymd=(y,m,d)=>{const t=new Date(y,m-1,d);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
+const todayStr=()=>{const t=new Date();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const parts=s=>s.split("-").map(Number);
+const perOf=s=>{const[y,m,d]=parts(s);return d>=10?y+"-"+pad(m):(m===1?(y-1)+"-12":y+"-"+pad(m-1))};
+const perShift=(p,k)=>{const[y,m]=parts(p);const t=new Date(y,m-1+k,1);return t.getFullYear()+"-"+pad(t.getMonth()+1)};
+const perLabel=p=>{const[y,m]=parts(p);const e=new Date(y,m,9);return y+"年"+m+"月10日 〜 "+(e.getMonth()+1)+"月9日"};
+const WD="日月火水木金土";
+const dLabel=s=>{const[y,m,d]=parts(s);return m+"/"+d+"("+WD[new Date(y,m-1,d).getDay()]+")"};
+const toHalf=s=>String(s??"").replace(/[０-９．－，]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[ー―−]/g,"-");
+const parseAmt=s=>{let t=toHalf(s).replace(/[¥￥円,\s]/g,"");let neg=false;if(/^[▲△-]/.test(t)){neg=true;t=t.slice(1)}if(!/^\d+$/.test(t))return null;const n=parseInt(t,10);return neg?-n:n};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const load=(k,def)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}};
+let saveOk=true;
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveOk=true}catch(e){saveOk=false;toast("このiPhoneに保存できませんでした。空き容量を確かめてください。")}};
+
+let rows=load("kko_rows",[]);
+let cfg=Object.assign({cats:["食費","日用品","病院"],nC:"区分",nM:"メモ",nK:"印"},load("kko_cfg",{}));
+let per=perOf(todayStr()),cat=localStorage.getItem("kko_cat")||cfg.cats[0]||"",eCat="",editId=null,lastDel=null,copied=[];
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+const persist=()=>keep("kko_rows",rows);
+const sortRows=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t;
+const catList=()=>{const s=[...cfg.cats];rows.forEach(r=>{if(r.c&&!s.includes(r.c))s.push(r.c)});return s};
+
+function seg(id,sel,list){$(id).innerHTML=list.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===sel)+'">'+esc(c)+'</button>').join("")}
+function render(){
+ $("perLbl").textContent=perLabel(per);
+ const rs=rows.filter(r=>perOf(r.d)===per);
+ $("tot").textContent=yen(rs.reduce((s,r)=>s+r.a,0));
+ $("figs").innerHTML=catList().map(c=>{const v=rs.filter(r=>r.c===c).reduce((s,r)=>s+r.a,0);return v||cfg.cats.includes(c)?'<span class="fig">'+esc(c)+'<b>'+esc(yen(v))+'</b></span>':""}).join("");
+ $("unsent").textContent="未送信 "+rows.filter(r=>!r.sent).length+"件";
+ $("catLbl").textContent=cfg.nC;$("memoLbl").textContent=cfg.nM;$("markLbl").textContent=cfg.nK;$("thC").textContent=cfg.nC;$("thM").textContent=cfg.nM;$("thK").textContent=cfg.nK;
+ seg("catSeg",cat,cfg.cats);
+ const marks=[...new Set(rows.map(r=>r.k).filter(Boolean))].sort();
+ $("markList").innerHTML=marks.map(m=>'<option value="'+esc(m)+'">').join("");
+ const list=rs.sort(sortRows);const g=[];list.forEach(r=>{const l=g[g.length-1];if(l&&l[0].d===r.d)l.push(r);else g.push([r])});
+ const shown=g.reverse().flat();let prev="";
+ $("rows").innerHTML=shown.length?shown.map(r=>{const first=r.d!==prev;prev=r.d;return'<tr data-id="'+esc(r.id)+'" class="'+(first?"ng ":"")+(r.sent?"sent":"")+'"><td class="d">'+(first?esc(dLabel(r.d)):"")+'</td><td class="a">'+esc(yen(r.a))+(r.sent?'<span class="sentm">送</span>':'')+'</td><td class="c">'+esc(r.c||"")+'</td><td class="m">'+esc(r.m||"")+'</td><td class="k">'+esc(r.k||"")+'</td></tr>'}).join(""):'<tr><td colspan="5" class="empty">この期間の記録はまだありません。</td></tr>';
+}
+
+let tt=0;
+function toast(t,undo){$("toastTxt").textContent=t;$("toastBtn").hidden=!undo;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?7000:3000)}
+$("toastBtn").onclick=()=>{if(!lastDel)return;rows.push(lastDel);lastDel=null;persist();render();$("toast").classList.remove("on")};
+
+/* entry */
+$("date").value=todayStr();
+$("catSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;cat=b.dataset.c;localStorage.setItem("kko_cat",cat);render()});
+$("inForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const a=parseAmt($("amt").value),d=$("date").value;
+ if(!d){$("inMsg").textContent="日付を入れてください。";return}
+ if(a===null||a===0){$("inMsg").textContent="金額を数字で入れてください。";$("amt").focus();return}
+ const r={id:newId(),d,a,c:cat,m:$("memo").value.trim(),k:$("mark").value.trim(),t:Date.now()};
+ rows.push(r);persist();
+ $("amt").value="";$("memo").value="";$("mark").value="";
+ per=perOf(d);render();
+ $("inMsg").textContent=saveOk?dLabel(d)+"　"+r.c+"　"+yen(a)+" を記録しました。":"保存できませんでした。";
+ $("amt").focus();
+});
+$("prev").onclick=()=>{per=perShift(per,-1);render()};
+$("next").onclick=()=>{per=perShift(per,1);render()};
+
+/* edit */
+const dlg=$("dlg");
+$("rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(!tr)return;const r=rows.find(x=>x.id===tr.dataset.id);if(!r)return;
+ editId=r.id;eCat=r.c||"";$("eDate").value=r.d;$("eAmt").value=r.a;$("eMemo").value=r.m||"";$("eMark").value=r.k||"";seg("eCatSeg",eCat,catList());
+ $("eNote").textContent=r.sent?"家計メモへ送り済みの行です。ここで直しても家計メモ側は変わりません。":"";dlg.showModal()});
+$("eCatSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;eCat=b.dataset.c;seg("eCatSeg",eCat,catList())});
+$("eCancel").onclick=()=>dlg.close();
+$("edForm").addEventListener("submit",e=>{e.preventDefault();const r=rows.find(x=>x.id===editId);if(!r){dlg.close();return}
+ const a=parseAmt($("eAmt").value),d=$("eDate").value;if(a===null||!d){toast("日付と金額を確かめてください。");return}
+ Object.assign(r,{d,a,c:eCat,m:$("eMemo").value.trim(),k:$("eMark").value.trim()});persist();dlg.close();render();toast("直しました。")});
+$("eDel").onclick=()=>{const i=rows.findIndex(x=>x.id===editId);if(i<0)return;lastDel=rows.splice(i,1)[0];persist();dlg.close();render();toast(dLabel(lastDel.d)+" "+yen(lastDel.a)+" を消しました。",true)};
+
+/* send to 家計メモ */
+const tsv=list=>[["日付","金額",cfg.nC,cfg.nM,cfg.nK].join("\t"),...list.sort(sortRows).map(r=>[r.d.replace(/-/g,"/"),r.a,r.c||"",r.m||"",r.k||""].map(v=>String(v).replace(/[\t\n]/g," ")).join("\t"))].join("\n");
+$("copyUnsent").onclick=()=>{const list=rows.filter(r=>!r.sent);if(!list.length){$("sendMsg").textContent="未送信の行はありません。";return}
+ navigator.clipboard.writeText(tsv(list)).then(()=>{copied=list.map(r=>r.id);$("markSent").disabled=false;$("sendMsg").textContent=list.length+"行をコピーしました。家計メモに貼り付けて取り込んでから、上のボタンを押してください。"},()=>{$("sendMsg").textContent="コピーできませんでした。"})};
+$("markSent").onclick=()=>{let n=0;rows.forEach(r=>{if(copied.includes(r.id)&&!r.sent){r.sent=Date.now();n++}});copied=[];persist();$("markSent").disabled=true;render();$("sendMsg").textContent=n+"行を送り済みにしました。"};
+
+/* settings and backup */
+function fillSet(){$("sCats").value=cfg.cats.join("、");$("sC").value=cfg.nC;$("sM").value=cfg.nM;$("sK").value=cfg.nK}
+fillSet();
+$("sSave").onclick=()=>{const cats=$("sCats").value.split(/[、,，\n]/).map(s=>s.trim()).filter(Boolean);if(!cats.length){$("setMsg").textContent="区分の候補を一つ以上入れてください。";return}
+ cfg={cats,nC:$("sC").value.trim()||"区分",nM:$("sM").value.trim()||"メモ",nK:$("sK").value.trim()||"印"};keep("kko_cfg",cfg);if(!cats.includes(cat))cat=cats[0];render();fillSet();$("setMsg").textContent="保存しました。"};
+$("copyAll").onclick=()=>{navigator.clipboard.writeText(tsv([...rows])).then(()=>toast(rows.length+"行をコピーしました。"),()=>toast("コピーできませんでした。"))};
+let cleanArmed=0;
+$("cleanSent").onclick=()=>{const n=rows.filter(r=>r.sent).length;if(!n){$("setMsg").textContent="送り済みの行はありません。";return}
+ if(Date.now()-cleanArmed>5000){cleanArmed=Date.now();$("setMsg").textContent="送り済みの"+n+"行をこのiPhoneから消します。よければもう一度押してください。";return}
+ rows=rows.filter(r=>!r.sent);persist();cleanArmed=0;render();$("setMsg").textContent=n+"行を片づけました。"};
+
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
