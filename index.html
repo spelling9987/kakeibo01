@@ -44,13 +44,13 @@ h2{font-size:15px;margin:0 0 6px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .full{grid-column:1/-1}
 .lab{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
-input[type=text],input[type=date],textarea{width:100%;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;min-height:40px;padding:6px 10px;border:1.5px solid var(--fieldline,var(--line));border-radius:9px;background:var(--field)}
 input[type=date]{-webkit-appearance:none;appearance:none}
 .amt{font-size:19px!important;font-weight:600;font-variant-numeric:tabular-nums}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--field);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.prim{min-height:44px;width:100%;border:0;border-radius:10px;background:var(--acc);color:#1d0d00;font-size:16px;font-weight:700}
+.prim{min-height:44px;width:100%;border:0;border-radius:10px;background:var(--acc);color:var(--onacc,#1d0d00);font-size:16px;font-weight:700}
 .prim:disabled{opacity:.45}
 .sec{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--field);font-size:14px}
 .dang{color:light-dark(#b3261e,#ff8a80)}
@@ -86,13 +86,25 @@ dialog h3{margin:0 0 8px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 13px;border-radius:13px;display:none;gap:10px;align-items:center;font-size:14px;z-index:9;max-width:calc(100vw - 20px)}
 .toast.on{display:flex}
 .toast button{background:transparent;border:1.5px solid currentColor;color:inherit;border-radius:9px;min-height:34px;padding:0 10px}
+.pal{width:38px;height:34px;border:0;border-radius:10px;background:color-mix(in srgb,var(--skyink) 14%,transparent);font-size:18px;line-height:1}
+.thPre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.thPre button{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--field);padding:0 8px;font-size:14px;text-align:start}
+.thPre button[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:1px}
+.dots{display:flex;flex:none}.dots span{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgb(0 0 0/.18);margin-right:-3px}
+.sw{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 10px;align-items:center}
+.sw button{width:32px;height:32px;border-radius:50%;border:1px solid rgb(0 0 0/.18);padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
+.sw input[type=color]{width:40px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.thPrev{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:4px 0 10px;font-size:12px}
+.thPrev div{flex:1;padding:6px 8px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="top"><h1>家計メモ・記録</h1><span class="badge" id="unsent">未送信 0件</span></div>
+  <div class="top"><h1>家計メモ・記録</h1><span class="badge" id="unsent">未送信 0件</span><button class="pal" id="thBtn" type="button" aria-label="色を変える">🎨</button></div>
   <div class="per"><button id="prev" aria-label="前の期間">‹</button><div class="lbl" id="perLbl">—</div><button id="next" aria-label="次の期間">›</button></div>
   <div class="total"><span>この期間に記録した合計</span><span class="big" id="tot">¥0</span></div>
   <div class="figs" id="figs"></div>
@@ -170,6 +182,23 @@ dialog h3{margin:0 0 8px;font-size:15px}
   </div>
  </form>
 </dialog>
+<dialog id="thDlg">
+ <form method="dialog" id="thForm">
+  <h3>色を選ぶ</h3>
+  <div class="thPrev" aria-hidden="true"><div id="pvB">ベース</div><div id="pvS">サブ</div><div id="pvA">アクセント</div></div>
+  <div class="lab">気分で選ぶ</div>
+  <div class="thPre" id="thPre"></div>
+  <div class="lab">ベース（全体の背景）</div><div class="sw" id="sw-b"></div>
+  <div class="lab">サブ（上の帯）</div><div class="sw" id="sw-s"></div>
+  <div class="lab">アクセント（ボタンと入力欄の枠）</div><div class="sw" id="sw-a"></div>
+  <div class="dlgbtns">
+   <button class="prim" type="submit">この色にする</button>
+   <button class="sec" id="thCancel" type="button">やめる</button>
+   <button class="sec" id="thReset" type="button">最初の色に戻す</button>
+  </div>
+ </form>
+</dialog>
+
 <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>元に戻す</button></div>
 
 <script>
@@ -269,6 +298,54 @@ $("cleanSent").onclick=()=>{const n=rows.filter(r=>r.sent).length;if(!n){$("setM
  if(Date.now()-cleanArmed>5000){cleanArmed=Date.now();$("setMsg").textContent="送り済みの"+n+"行をこのiPhoneから消します。よければもう一度押してください。";return}
  rows=rows.filter(r=>!r.sent);persist();cleanArmed=0;render();$("setMsg").textContent=n+"行を片づけました。"};
 
+/* ---------- colors (base / sub / accent) ---------- */
+const TH_PRESETS=[
+ {n:"空色",b:"#ffffff",s:"#4fb3e8",a:"#ff7a1a"},
+ {n:"ベージュ",b:"#f3efe6",s:"#c9b79c",a:"#5c4a32"},
+ {n:"ミント",b:"#eaf4ef",s:"#5dcaa5",a:"#0f6e56"},
+ {n:"ピンク",b:"#fbeff2",s:"#f4c0d1",a:"#993556"},
+ {n:"紺とからし",b:"#eef0f3",s:"#2c3440",a:"#ef9f27"},
+ {n:"ラベンダー",b:"#f3f1fb",s:"#afa9ec",a:"#534ab7"},
+ {n:"くすみグリーン",b:"#f1f2ec",s:"#a3b18a",a:"#5a6b3f"},
+ {n:"夜",b:"#151a22",s:"#2a3342",a:"#f0997b"}];
+const TH_SW={
+ b:["#ffffff","#f7f5f0","#f3efe6","#eaf4ef","#eef5fb","#fbeff2","#f3f1fb","#f1f2ec","#eef0f3","#151a22"],
+ s:["#4fb3e8","#85b7eb","#5dcaa5","#a3b18a","#c9b79c","#f4c0d1","#afa9ec","#fac775","#2c3440","#5e5e5e"],
+ a:["#ff7a1a","#ef9f27","#d85a30","#d4537e","#993556","#534ab7","#185fa5","#0f6e56","#5c4a32","#2c3440"]};
+const thHex=h=>{h=String(h||"").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);return isNaN(n)||h.length!==6?null:[n>>16&255,n>>8&255,n&255]};
+const thTo=r=>"#"+r.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,"0")).join("");
+const thMix=(x,y,t)=>{const a=thHex(x),b=thHex(y);return thTo(a.map((v,i)=>v*t+b[i]*(1-t)))};
+const thLum=h=>{const c=thHex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const thOn=h=>thLum(h)>.4?"#1b2230":"#ffffff";
+const thValid=t=>t&&["b","s","a"].every(k=>thHex(t[k]));
+function applyTheme(t){
+ const st=document.documentElement.style;
+ const keys=["--bg","--ink","--sub","--sky","--skyink","--acc","--accink","--onacc","--line","--panel","--field","--fieldline","color-scheme"];
+ if(!thValid(t)){keys.forEach(k=>st.removeProperty(k));return}
+ const light=thLum(t.b)>.35,ink=light?"#1b2230":"#eef1f5";
+ const v={"--bg":t.b,"--ink":ink,"--sub":thMix(ink,t.b,.62),"--sky":t.s,"--skyink":thOn(t.s),"--acc":t.a,"--onacc":thOn(t.a),
+  "--accink":light?(thLum(t.a)>.3?thMix(t.a,"#000000",.55):t.a):(thLum(t.a)<.2?thMix(t.a,"#ffffff",.5):t.a),
+  "--line":thMix(ink,t.b,.14),"--panel":thMix(t.s,t.b,.13),"--field":light?"#ffffff":thMix("#ffffff",t.b,.07),"--fieldline":thMix(t.a,light?"#ffffff":t.b,.5),"color-scheme":light?"light":"dark"};
+ for(const k in v)st.setProperty(k,v[k]);
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t.s);
+}
+let thCur=null,thDraft=null;
+function thRender(){
+ const d=thDraft||TH_PRESETS[0];
+ $("thPre").innerHTML=TH_PRESETS.map((p,i)=>'<button type="button" data-p="'+i+'" aria-pressed="'+(d.b===p.b&&d.s===p.s&&d.a===p.a)+'"><span class="dots"><span style="background:'+p.b+'"></span><span style="background:'+p.s+'"></span><span style="background:'+p.a+'"></span></span>'+esc(p.n)+'</button>').join("");
+ ["b","s","a"].forEach(k=>{$("sw-"+k).innerHTML=TH_SW[k].map(c=>'<button type="button" data-k="'+k+'" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(d[k]===c)+'"></button>').join("")+'<label>自由に<input type="color" data-k="'+k+'" value="'+d[k]+'"></label>'});
+ $("pvB").style.cssText="background:"+d.b+";color:"+thOn(d.b);$("pvS").style.cssText="background:"+d.s+";color:"+thOn(d.s);$("pvA").style.cssText="background:"+d.a+";color:"+thOn(d.a);
+}
+function thSet(t){thDraft={b:t.b,s:t.s,a:t.a};applyTheme(thDraft);thRender()}
+$("thBtn").onclick=()=>{thDraft=thValid(thCur)?{...thCur}:{...TH_PRESETS[0]};thRender();$("thDlg").showModal()};
+$("thPre").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)thSet(TH_PRESETS[+b.dataset.p])});
+["b","s","a"].forEach(k=>{const box=$("sw-"+k);box.addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)thSet({...thDraft,[k]:b.dataset.c})});box.addEventListener("input",e=>{if(e.target.type==="color"&&thHex(e.target.value)){thDraft={...thDraft,[k]:e.target.value};applyTheme(thDraft);$("pv"+{b:"B",s:"S",a:"A"}[k]).style.cssText="background:"+e.target.value+";color:"+thOn(e.target.value);$("sw-"+k).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"))}})});
+$("thCancel").onclick=()=>{applyTheme(thCur);$("thDlg").close()};
+$("thDlg").addEventListener("cancel",()=>applyTheme(thCur));
+$("thReset").onclick=()=>{thCur=null;applyTheme(null);themeSave(null);$("thDlg").close();toast("最初の色に戻しました。")};
+$("thForm").addEventListener("submit",e=>{e.preventDefault();thCur={...thDraft};applyTheme(thCur);themeSave(thCur);$("thDlg").close();toast("色を変えました。")});
+function themeSave(t){keep("kko_theme",t)}
+{const t=load("kko_theme",null);if(thValid(t)){thCur=t;applyTheme(t)}}
 render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
