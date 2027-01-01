@@ -43,6 +43,7 @@ h2{font-size:15px;margin:0 0 6px}
 .card{background:var(--panel);border-radius:12px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .full{grid-column:1/-1}
+#inForm .grid,#edForm .grid{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
 .lab{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
 input[type=text],input[type=date],textarea{width:100%;font-size:16px;min-height:40px;padding:6px 10px;border:1.5px solid var(--fieldline,var(--line));border-radius:9px;background:var(--field)}
 input[type=date]{-webkit-appearance:none;appearance:none}
@@ -117,8 +118,8 @@ dialog h3{margin:0 0 8px;font-size:15px}
     <div><label class="lab" for="date">日付</label><input type="date" id="date" required></div>
     <div><label class="lab" for="amt">金額（円）</label><input type="text" id="amt" class="amt" inputmode="numeric" placeholder="0"></div>
     <div class="full"><span class="lab" id="catLbl">区分</span><div class="seg" id="catSeg" role="group" aria-labelledby="catLbl"></div></div>
-    <div><label class="lab" for="memo" id="memoLbl">メモ</label><input type="text" id="memo"></div>
     <div><label class="lab" for="mark" id="markLbl">印</label><input type="text" id="mark" list="markList"></div>
+    <div><label class="lab" for="memo" id="memoLbl">メモ</label><input type="text" id="memo"></div>
    </div>
    <datalist id="markList"></datalist>
    <div style="margin-top:8px"><button class="prim" type="submit">記録する</button><p class="msg" id="inMsg">電波がなくても記録できます。記録はこのiPhoneの中に残ります。</p></div>
@@ -171,8 +172,8 @@ dialog h3{margin:0 0 8px;font-size:15px}
    <div><label class="lab" for="eDate">日付</label><input type="date" id="eDate" required></div>
    <div><label class="lab" for="eAmt">金額（円）</label><input type="text" id="eAmt" class="amt" inputmode="numeric"></div>
    <div class="full"><div class="seg" id="eCatSeg" role="group" aria-label="区分"></div></div>
-   <div><label class="lab" for="eMemo">メモ</label><input type="text" id="eMemo"></div>
    <div><label class="lab" for="eMark">印</label><input type="text" id="eMark" list="markList"></div>
+   <div><label class="lab" for="eMemo">メモ</label><input type="text" id="eMemo"></div>
   </div>
   <p class="msg" id="eNote"></p>
   <div class="dlgbtns">
